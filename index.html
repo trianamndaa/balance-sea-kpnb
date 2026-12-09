@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BALANCE-SEA — Balanced Archipelago Sea-Lane Allocation | KPNB (LNC 2027)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #F4F7F9;
+      --bg-card: #FFFFFF;
+      --bg-muted: #F8FAFC;
+      --border-soft: #E2E8F0;
+      --header-slate: #2D424C;
+      --mint: #2BB396;
+      --mint-soft: rgba(43, 179, 150, 0.12);
+      --blue: #3B82F6;
+      --blue-soft: rgba(59, 130, 246, 0.12);
+      --coral: #E15B48;
+      --coral-soft: rgba(225, 91, 72, 0.12);
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --text-main: #1E293B;
+      --text-sub: #64748B;
+      --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--header-slate);
+      color: #FFFFFF;
+      padding: 18px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 4px solid var(--mint);
+    }
+
+    .brand-title { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 0.88rem; color: #CBD5E1; margin-top: 2px; }
+
+    .badge-pill {
+      background: rgba(43, 179, 150, 0.2);
+      border: 1px solid var(--mint);
+      color: #A7F3D0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .nav-wrap {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 0 28px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover { color: var(--header-slate); }
+    .tab-btn.active { color: var(--mint); border-bottom-color: var(--mint); }
+
+    .container { max-width: 1320px; margin: 24px auto; padding: 0 24px 60px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .section-strip {
+      background: var(--header-slate);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 10px 10px 0 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .card-flush { padding: 0; overflow: hidden; }
+    .card-body { padding: 18px; }
+
+    .clickable {
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .clickable:hover {
+      transform: translateY(-2px);
+      border-color: var(--mint);
+      box-shadow: 0 8px 22px rgba(43, 179, 150, 0.12);
+    }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; margin-bottom: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 20px; }
+
+    .kpi-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-sub); letter-spacing: 0.4px; }
+    .kpi-val { font-size: 1.65rem; font-weight: 800; margin: 6px 0; }
+    .kpi-meta { font-size: 0.84rem; color: var(--text-sub); }
+    .pos { color: #0F9D7E; }
+    .neg { color: var(--coral); }
+    .blue-txt { color: var(--blue); }
+
+    .hint-tag {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--mint);
+    }
+
+    .subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .subtab-btn {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .subtab-btn.active { background: var(--mint); color: #FFFFFF; border-color: var(--mint); }
+    .subpanel { display: none; }
+    .subpanel.active { display: block; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+    th { background: var(--bg-muted); color: var(--header-slate); font-weight: 700; }
+    tr.row-click:hover { background: var(--mint-soft); cursor: pointer; }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .tag-ok { background: var(--mint-soft); color: #0E8A6F; }
+    .tag-no { background: var(--coral-soft); color: var(--coral); }
+    .tag-3tp { background: var(--blue-soft); color: #1D4ED8; }
+    .tag-warn { background: var(--amber-soft); color: var(--amber); }
+
+    .controls-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      background: var(--bg-muted);
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 18px;
+    }
+
+    .ctrl-item label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--header-slate); margin-bottom: 6px; }
+    .ctrl-item input[type="range"] { width: 100%; accent-color: var(--mint); }
+    .ctrl-item select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 0.85rem;
+    }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .preset-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--blue);
+      background: #FFFFFF;
+      color: var(--blue);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-btn.active, .preset-btn:hover { background: var(--blue); color: #FFFFFF; }
+
+    .flow-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .flow-step {
+      background: var(--bg-muted);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .flow-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--mint-soft);
+      color: #0E8A6F;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .roadmap-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--border-soft);
+      overflow: hidden;
+      margin: 8px 0 10px;
+    }
+    .roadmap-fill { height: 100%; background: var(--mint); }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(520px, 100%);
+      background: #FFFFFF;
+      height: 100%;
+      padding: 24px;
+      overflow-y: auto;
+      box-shadow: -8px 0 28px rgba(15, 23, 42, 0.16);
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 16px;
+    }
+    .close-btn {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-muted);
+      color: var(--text-main);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .detail-box {
+      background: var(--bg-muted);
+      border-left: 4px solid var(--mint);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 640px) {
+      .topbar, .nav-wrap, .container { padding-left: 14px; padding-right: 14px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div>
+      <div class="brand-title">BALANCE-SEA — Balanced Archipelago Sea-Lane Allocation</div>
+      <div class="brand-sub">Konsorsium Pelayaran Nusantara Bahari (KPNB) • Studi Kasus LNC 2027 • Tim Nautichain</div>
+    </div>
+    <div class="badge-pill">Solusi Optimal R1–R4: Laba +Rp 3,45 M/thn • 100% Demand</div>
+  </header>
+
+  <nav class="nav-wrap" id="mainTabs">
+    <button class="tab-btn active" data-tab="tab1">1. Data Awal & Profil 9 Pelabuhan</button>
+    <button class="tab-btn" data-tab="tab2">2. Jaringan & Seleksi Rute (R1–R8)</button>
+    <button class="tab-btn" data-tab="tab3">3. Ringkasan 8 KPI & Komparasi</button>
+    <button class="tab-btn" data-tab="tab4">4. Simulator Sensitivitas</button>
+    <button class="tab-btn" data-tab="tab5">5. Alur, Roadmap & Risiko</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- TAB 1 -->
+    <section id="tab1" class="tab-panel active">
+      <div class="subtabs">
+        <button class="subtab-btn active" data-sub="sub1a">Ringkasan Baseline</button>
+        <button class="subtab-btn" data-sub="sub1b">Profil 9 Pelabuhan (D.1 & D.10b)</button>
+        <button class="subtab-btn" data-sub="sub1c">Armada & Sandar (D.5–D.6)</button>
+        <button class="subtab-btn" data-sub="sub1d">Matriks Jarak, OD & Tarif (D.2–D.4)</button>
+        <button class="subtab-btn" data-sub="sub1e">Parameter & Stakeholder (D.8 & B.2)</button>
+      </div>
+
+      <div id="sub1a" class="subpanel active">
+        <div class="grid-4">
+          <div class="card clickable" onclick="openDetail('baseDeficit')">
+            <div class="kpi-label">Defisit Awal (Baseline)</div>
+            <div class="kpi-val neg">-Rp 109,90 M/thn</div>
+            <div class="kpi-meta">Pendapatan Rp 421,5 M vs Biaya Rp 531,4 M</div>
+            <span class="hint-tag">Klik untuk rincian biaya baseline →</span>
+          </div>
+          <div class="card clickable" onclick="openDetail('baseDemand')">
+            <div class="kpi-label">Permintaan & Terangkut</div>
+            <div class="kpi-val blue-txt">714 / 828 TEU/mgg</div>
+            <div class="kpi-meta">86,2% terangkut • Pergi 565, Balik 182 (32,2%), BNR 81</div>
+            <span class="hint-tag">Klik untuk komposisi arus & skenario →</span>
+          </div>
+          <div class="card clickable" onclick="openDetail('baseFleet')">
+            <div class="kpi-label">Armada & Utilisasi Awal</div>
+            <div class="kpi-val">24,8% Slot</div>
+            <div class="kpi-meta">Pergi 38,4% • Balik 11,2% • 8 kapal aktif, 3 kapal S lay-up</div>
+            <span class="hint-tag">Klik untuk rincian armada eksisting →</span>
+          </div>
+          <div class="card clickable" onclick="openDetail('baseEmission')">
+            <div class="kpi-label">Jarak & Emisi Baseline</div>
+            <div class="kpi-val neg">56.264 ton CO₂/thn</div>
+            <div class="kpi-meta">Jarak 2.365 nm • 0,711 kg CO₂/TEU-km • BBM 18.068 ton/thn</div>
+            <span class="hint-tag">Klik untuk rincian BBM & emisi →</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-flush">
+            <div class="section-strip">Komposisi Permintaan Dasar (828 TEU/minggu)</div>
+            <div class="card-body"><canvas id="chartDemandMix" height="220"></canvas></div>
+          </div>
+          <div class="card card-flush">
+            <div class="section-strip">Struktur Biaya Operasi Baseline (Rp 531,4 M/tahun)</div>
+            <div class="card-body"><canvas id="chartBaselineCost" height="220"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:8px; color:var(--header-slate);">Skenario Uji Permintaan Studi Kasus</h3>
+          <p style="font-size:0.88rem; color:var(--text-sub);">
+            <strong>Rendah (85%):</strong> 708 TEU/minggu • <strong>Dasar (100%):</strong> 828 TEU/minggu (Pergi 565 TEU [68,2%]: TKU 58% [328 TEU] & TSM 42% [237 TEU]; Balik 182 TEU [22,0% total, rasio 32,2% dari pergi]: ke TKU 58% [106 TEU] & TSM 42% [76 TEU]; Sub-hub BNR 81 TEU [9,8%]: keluar 59 TEU & masuk 22 TEU) • <strong>Puncak (115%):</strong> 953 TEU/minggu. Batas waktu transit ≤ 14,5 hari; subsidi 3TP acuan Rp 22,90 M/thn.
+          </p>
+        </div>
+      </div>
+
+      <div id="sub1b" class="subpanel">
+        <div class="card card-flush">
+          <div class="section-strip">Profil 9 Pelabuhan & Kinerja Awal (Klik baris untuk detail)</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Pelabuhan</th>
+                  <th>Peran & Status</th>
+                  <th>Prod. BM</th>
+                  <th>Biaya BM</th>
+                  <th>Transshipment</th>
+                  <th>Min Singgah</th>
+                  <th>Awal (Singgah / Layanan)</th>
+                </tr>
+              </thead>
+              <tbody id="portsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="sub1c" class="subpanel">
+        <div class="grid-3">
+          <div class="card clickable" onclick="openDetail('shipS')">
+            <div class="kpi-label">Tipe S — Pengumpan Kecil</div>
+            <div class="kpi-val">100 TEU • Maks 12 kn</div>
+            <div class="kpi-meta">Kecepatan 9,0 / 10,0 / 11,0 kn (BBM 2,28 / 3,00 / 3,84 t/hr; sandar 1,2 t/hr)</div>
+            <div class="kpi-meta" style="margin-top:4px;">Milik Rp 32 jt/hr (lay-up 35% = Rp 11,2 jt/hr) • Sewa Rp 42 jt/hr • Singgah Rp 5 jt • 3 milik / maks 2 sewa</div>
+          </div>
+          <div class="card clickable" onclick="openDetail('shipM')">
+            <div class="kpi-label">Tipe M — Pengumpan Menengah</div>
+            <div class="kpi-val">250 TEU • Maks 14 kn</div>
+            <div class="kpi-meta">Kecepatan 10,5 / 12,0 / 13,0 kn (BBM 4,24 / 6,00 / 7,39 t/hr; sandar 2,2 t/hr)</div>
+            <div class="kpi-meta" style="margin-top:4px;">Milik Rp 55 jt/hr (lay-up 35% = Rp 19,25 jt/hr) • Sewa Rp 70 jt/hr • Singgah Rp 9 jt • 3 milik / maks 3 sewa</div>
+          </div>
+          <div class="card clickable" onclick="openDetail('shipL')">
+            <div class="kpi-label">Tipe L — Kapal Utama</div>
+            <div class="kpi-val">500 TEU • Maks 16 kn</div>
+            <div class="kpi-meta">Kecepatan 11,0 / 12,5 / 14,0 kn (BBM 7,53 / 10,50 / 14,10 t/hr; sandar 3,5 t/hr)</div>
+            <div class="kpi-meta" style="margin-top:4px;">Milik Rp 85 jt/hr (lay-up 35% = Rp 29,75 jt/hr) • Sewa Rp 105 jt/hr • Singgah Rp 15 jt • 2 milik / maks 3 sewa</div>
+          </div>
+        </div>
+        <div class="card card-flush">
+          <div class="section-strip">Waktu Sandar Standar per Pelabuhan & Tipe Kapal (Jam)</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Pelabuhan</th><th>Tipe S (100 TEU)</th><th>Tipe M (250 TEU)</th><th>Tipe L (500 TEU)</th></tr>
+              </thead>
+              <tbody id="berthTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="sub1d" class="subpanel">
+        <div class="card card-flush">
+          <div class="section-strip">Matriks Jarak Antar-Pelabuhan (Mil Laut / nm — Sampel Koridor Utama)</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Koridor / Segmen</th><th>Jarak (nm)</th><th>Catatan Operasional</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>TKU – TSM</td><td>435 nm</td><td>Hub Barat utama</td></tr>
+                <tr><td>TSM – BNR</td><td>470 nm</td><td>Menuju Sub-Hub Tengah Bone Raya</td></tr>
+                <tr><td>BNR – PGD</td><td>245 nm</td><td>Akses cabang 3TP Pulau Gading</td></tr>
+                <tr><td>BNR – TRB</td><td>320 nm</td><td>Akses Teluk Rimba (Kapal L dilarang)</td></tr>
+                <tr><td>TMT – SRD</td><td>585 nm</td><td>Segmen ujung timur menuju Sorindo</td></tr>
+                <tr><td>TKU – SRD (Rentang Penuh)</td><td>2.365 nm</td><td>Bentang jaringan barat ke timur</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card card-flush">
+          <div class="section-strip">Total Permintaan Keluar & Masuk per Pelabuhan (TEU/minggu — Total 828 TEU)</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Pelabuhan</th><th>Total Keluar (TEU/mgg)</th><th>Total Masuk (TEU/mgg)</th><th>Tarif Arah Timur & Diskon Balik 40%</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>TKU</td><td>328</td><td>106</td><td>Basis tarif timur ≈ 2,0 + 0,00909 × jarak; arah balik diskon 40%</td></tr>
+                <tr><td>TSM</td><td>237</td><td>76</td><td>Contoh TKU–SRD ≈ Rp 23,5 jt/TEU; balik SRD–TKU ≈ Rp 14,1 jt/TEU</td></tr>
+                <tr><td>BNR</td><td>129</td><td>212</td><td>Sub-hub konsolidasi tengah (kapasitas yard transshipment 140 TEU/mgg)</td></tr>
+                <tr><td>PGD (3TP)</td><td>10</td><td>35</td><td>Standar pemenuhan layanan 3TP ≥ 95%</td></tr>
+                <tr><td>LSJ</td><td>28</td><td>97</td><td>Standar pemenuhan layanan non-3TP ≥ 90%</td></tr>
+                <tr><td>TRB</td><td>34</td><td>69</td><td>Alur dangkal — Kapal L tidak dapat singgah</td></tr>
+                <tr><td>KRT</td><td>22</td><td>80</td><td>Transshipment diizinkan maks 70 TEU/mgg</td></tr>
+                <tr><td>TMT (3TP)</td><td>17</td><td>68</td><td>Standar pemenuhan layanan 3TP ≥ 95%</td></tr>
+                <tr><td>SRD (3TP)</td><td>23</td><td>85</td><td>Ujung timur 2.365 nm; standar pemenuhan 3TP ≥ 95%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="sub1e" class="subpanel">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-bottom:10px; color:var(--header-slate);">Parameter Keuangan, Emisi & Aturan Layanan</h3>
+            <ul style="padding-left:18px; font-size:0.88rem; display:grid; gap:6px;">
+              <li><strong>Harga BBM:</strong> Rp 11,0 juta/ton (~USD 675/ton) • <strong>Eksponen Kecepatan-BBM:</strong> 2,6</li>
+              <li><strong>Faktor Emisi CO₂:</strong> 3,114 ton CO₂/ton BBM (IMO HFO) • <strong>Konversi Jarak:</strong> 1,852 km/nm</li>
+              <li><strong>Surcharge Transshipment:</strong> Rp 0,50 juta/TEU • <strong>Lay-up Kapal Milik:</strong> 35% biaya tetap/hari</li>
+              <li><strong>Periode Operasi:</strong> 52 minggu / 365 hari/tahun • <strong>Batas Utilisasi Slot Maks:</strong> 95%</li>
+              <li><strong>Batas Waktu Tempuh:</strong> ≤ 14,5 hari • <strong>Subsidi 3TP Acuan:</strong> Rp 22,90 miliar/tahun</li>
+              <li><strong>Batas Transshipment:</strong> TSM ≤ 110, BNR ≤ 140, KRT ≤ 70 TEU/minggu</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:10px; color:var(--header-slate);">Pandangan 4 Stakeholder & Konteks Kebijakan</h3>
+            <ul style="padding-left:18px; font-size:0.88rem; display:grid; gap:6px;">
+              <li><strong>Kepala Operasi:</strong> Menekankan kelayakan waktu siklus (≤ 14,5 hari), draf aman pelabuhan, dan kepatuhan singgah 3TP.</li>
+              <li><strong>Kepala Keuangan:</strong> Menuntut pemulihan defisit -Rp 109,9 M/thn, efisiensi BBM (~37% biaya awal), dan disiplin sewa/lay-up armada.</li>
+              <li><strong>Kepala Komersial:</strong> Fokus pada pemenuhan demand (≥ 95% 3TP, ≥ 90% non-3TP) dan penyerapan arus balik barat.</li>
+              <li><strong>Manajer Terminal Hub:</strong> Menjaga antrean sandar dan kapasitas transshipment (khususnya BNR ≤ 140 TEU/mgg).</li>
+              <li><strong>Kebijakan:</strong> Pergeseran arah subsidi Tol Laut 2026 ke subsidi muatan & insentif PINP (koefisien muat 60%).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="tab2" class="tab-panel">
+      <div class="grid-2">
+        <div class="card card-flush">
+          <div class="section-strip">Biaya per TEU (Rp jt) & Load Factor Rute R1–R8</div>
+          <div class="card-body"><canvas id="chartRouteCostLf" height="220"></canvas></div>
+        </div>
+        <div class="card card-flush">
+          <div class="section-strip">Waktu Tempuh Satu Arah (Hari) vs Batas 14,5 Hari</div>
+          <div class="card-body"><canvas id="chartRouteTime" height="220"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3 style="color:var(--header-slate);">Evaluasi Kandidat Rute R1–R8 (Klik baris untuk alasan teknis)</h3>
+          <div class="subtabs" style="margin-bottom:0;">
+            <button class="subtab-btn active" onclick="filterRoutes('all', this)">Semua (R1–R8)</button>
+            <button class="subtab-btn" onclick="filterRoutes('selected', this)">Terpilih (R1–R4)</button>
+            <button class="subtab-btn" onclick="filterRoutes('rejected', this)">Ditolak (R5–R8)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Kode</th><th>Lintasan Rute</th><th>Armada & Kecepatan</th><th>Frekuensi</th><th>Status</th><th>Ringkasan Seleksi BALANCE-SEA</th></tr>
+            </thead>
+            <tbody id="routesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card card-flush">
+        <div class="section-strip">
+          <span>Peta Skematik Jaringan Hub-and-Spoke BALANCE-SEA (9 Pelabuhan)</span>
+          <span style="font-size:0.78rem; color:#CBD5E1;">Klik node pelabuhan untuk melihat profil</span>
+        </div>
+        <div class="card-body">
+          <svg viewBox="0 0 920 260" width="100%" style="background:#F8FAFC; border:1px solid var(--border-soft); border-radius:10px;">
+            <!-- R1 backbone -->
+            <line x1="90" y1="130" x2="230" y2="130" stroke="#2BB396" stroke-width="4" />
+            <line x1="230" y1="130" x2="420" y2="130" stroke="#2BB396" stroke-width="4" />
+            <line x1="420" y1="130" x2="585" y2="130" stroke="#2BB396" stroke-width="3.5" />
+            <line x1="585" y1="130" x2="730" y2="130" stroke="#2BB396" stroke-width="3.5" />
+            <line x1="730" y1="130" x2="855" y2="130" stroke="#2BB396" stroke-width="3.5" />
+            <!-- R3 feeder TSM-PGD-LSJ -->
+            <polyline points="230,130 340,210 470,210" fill="none" stroke="#3B82F6" stroke-width="2.5" stroke-dasharray="6,4" />
+            <!-- R4 feeder BNR-TRB-KRT -->
+            <polyline points="420,130 510,55 585,130" fill="none" stroke="#D97706" stroke-width="2.5" stroke-dasharray="5,4" />
+
+            <!-- Nodes -->
+            <g class="clickable" onclick="openDetail('port_TKU')">
+              <circle cx="90" cy="130" r="18" fill="#2D424C" />
+              <text x="90" y="135" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">TKU</text>
+              <text x="90" y="164" text-anchor="middle" fill="#1E293B" font-size="11">Hub Barat</text>
+            </g>
+            <g class="clickable" onclick="openDetail('port_TSM')">
+              <circle cx="230" cy="130" r="18" fill="#2D424C" />
+              <text x="230" y="135" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">TSM</text>
+              <text x="230" y="164" text-anchor="middle" fill="#1E293B" font-size="11">Hub Barat</text>
+            </g>
+            <g class="clickable" onclick="openDetail('port_BNR')">
+              <circle cx="420" cy="130" r="21" fill="#2BB396" />
+              <text x="420" y="135" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">BNR</text>
+              <text x="420" y="166" text-anchor="middle" fill="#0E8A6F" font-size="11" font-weight="bold">Sub-Hub (≤140)</text>
+            </g>
+            <g class="clickable" onclick="openDetail('port_TRB')">
+              <circle cx="510" cy="55" r="15" fill="#D97706" />
+              <text x="510" y="59" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">TRB</text>
+              <text x="510" y="32" text-anchor="middle" fill="#1E293B" font-size="10">TRB (No L)</text>
+            </g>
+            <g class="clickable" onclick="openDetail('port_KRT')">
+              <circle cx="585" cy="130" r="16" fill="#3B82F6" />
+              <text x="585" y="134" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">KRT</text>
+              <text x="585" y="158" text-anchor="middle" fill="#1E293B" font-size="10">KRT</text>
+            </g>
+            <g class="clickable" onclick="openDetail('port_TMT')">
+              <circle cx="730" cy="130" r="16" fill="#1D4ED8" />
+              <text x="730" y="134" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">TMT</text>
+              <text x="730" y="158" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="bold">TMT (3TP)</text>
+            </g>
+            <g class="clickable" onclick="openDetail('port_SRD')">
+              <circle cx="855" cy="130" r="16" fill="#1D4ED8" />
+              <text x="855" y="134" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">SRD</text>
+              <text x="855" y="158" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="bold">SRD (3TP)</text>
+            </g>
+            <g class="clickable" onclick="openDetail('port_PGD')">
+              <circle cx="340" cy="210" r="15" fill="#1D4ED8" />
+              <text x="340" y="214" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">PGD</text>
+              <text x="340" y="238" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="bold">PGD (3TP)</text>
+            </g>
+            <g class="clickable" onclick="openDetail('port_LSJ')">
+              <circle cx="470" cy="210" r="15" fill="#3B82F6" />
+              <text x="470" y="214" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">LSJ</text>
+              <text x="470" y="238" text-anchor="middle" fill="#1E293B" font-size="10">LSJ</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section id="tab3" class="tab-panel">
+      <div class="grid-4">
+        <div class="card clickable" onclick="openDetail('kpiProfit')">
+          <div class="kpi-label">1. Laba / Rugi Tahunan</div>
+          <div class="kpi-val pos">+Rp 3,45 M/thn</div>
+          <div class="kpi-meta">Naik +Rp 113,35 M dari Baseline (-Rp 109,90 M)</div>
+          <span class="hint-tag">Klik untuk rincian finansial →</span>
+        </div>
+        <div class="card clickable" onclick="openDetail('kpiCost')">
+          <div class="kpi-label">2. Total Biaya Operasi</div>
+          <div class="kpi-val blue-txt">Rp 466,81 M/thn</div>
+          <div class="kpi-meta">Rp 10,84 jt/TEU (-24,2%) • Pendapatan Rp 470,26 M</div>
+          <span class="hint-tag">Klik untuk rincian biaya per TEU →</span>
+        </div>
+        <div class="card clickable" onclick="openDetail('kpiUtil')">
+          <div class="kpi-label">3–4. Demand & Utilisasi</div>
+          <div class="kpi-val pos">100% • 39,53% Slot</div>
+          <div class="kpi-meta">828/828 TEU/mgg • Balik 17,96% (vs 11,2% awal)</div>
+          <span class="hint-tag">Klik untuk rincian arus & balik →</span>
+        </div>
+        <div class="card clickable" onclick="openDetail('kpiGreen')">
+          <div class="kpi-label">5. Emisi CO₂ Tahunan</div>
+          <div class="kpi-val pos">35.386,9 ton/thn</div>
+          <div class="kpi-meta">0,433 kg CO₂/TEU-km (-37,1% dari 56.264 ton)</div>
+          <span class="hint-tag">Klik untuk rincian intensitas karbon →</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-flush">
+          <div class="section-strip">Total Biaya Operasi Tahunan per Skenario (Rp Miliar)</div>
+          <div class="card-body"><canvas id="chartAltCost" height="220"></canvas></div>
+        </div>
+        <div class="card card-flush">
+          <div class="section-strip">Perbandingan Laba/Rugi (Rp M) & Emisi CO₂ (Ribu Ton)</div>
+          <div class="card-body"><canvas id="chartAltProfitEmission" height="220"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card card-flush">
+        <div class="section-strip">Scorecard 8 KPI & Komparasi Multi-Alternatif (Klik baris untuk detail)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>KPI / Metrik</th>
+                <th>Baseline (R1 & R7)</th>
+                <th>Alt. 1 BALANCE-SEA (R1–R4)</th>
+                <th>Alt. 2 (Aktifkan 2 Kapal L)</th>
+                <th>Alt. 3 (Tanpa Rute R1)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="kpiTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4 -->
+    <section id="tab4" class="tab-panel">
+      <div class="card">
+        <h3 style="margin-bottom:10px; color:var(--header-slate);">Simulator Sensitivitas & Uji Ketahanan BALANCE-SEA</h3>
+        <div class="preset-row">
+          <button class="preset-btn" onclick="applyDemandPreset(-14.5, this)">Skenario Rendah 85% (708 TEU/mgg)</button>
+          <button class="preset-btn active" id="presetBaseBtn" onclick="applyDemandPreset(0, this)">Skenario Dasar 100% (828 TEU/mgg)</button>
+          <button class="preset-btn" onclick="applyDemandPreset(15.1, this)">Skenario Puncak 115% (953 TEU/mgg)</button>
+        </div>
+
+        <div class="controls-box">
+          <div class="ctrl-item">
+            <label>Kenaikan Harga BBM: <span id="lblFuel">+0,0%</span> (Titik Impas +17,75%)</label>
+            <input type="range" id="fuelSlider" min="0" max="50" step="0.5" value="0" />
+          </div>
+          <div class="ctrl-item">
+            <label>Perubahan Permintaan: <span id="lblDem">+0,0%</span> (<span id="lblDemTeu">828</span> TEU/mgg)</label>
+            <input type="range" id="demSlider" min="-20" max="20" step="0.5" value="0" />
+          </div>
+          <div class="ctrl-item">
+            <label>Peningkatan Muatan Balik: <span id="lblBack">+0,0%</span> (<span id="lblBackPct">17,96%</span> balik)</label>
+            <input type="range" id="backSlider" min="0" max="50" step="1" value="0" />
+          </div>
+          <div class="ctrl-item">
+            <label>Batas Siklus & Yard Sub-Hub BNR</label>
+            <select id="cycleSelect">
+              <option value="14.5|140">Siklus ≤ 14,5 hr • Yard BNR 140 TEU/mgg</option>
+              <option value="13.0|140">Siklus ≤ 13,0 hr • Yard BNR 140 TEU/mgg</option>
+              <option value="12.0|240">Siklus ≤ 12,0 hr • Yard BNR 240 TEU/mgg</option>
+              <option value="11.0|340">Siklus ≤ 11,0 hr • Yard BNR 340 TEU/mgg</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:0;">
+          <div class="card clickable" style="margin-bottom:0;" onclick="openDetail('simNotes')">
+            <div class="kpi-label">Estimasi Laba / Rugi</div>
+            <div class="kpi-val pos" id="simProfit">+Rp 3,45 M/thn</div>
+            <div class="kpi-meta" id="simStatus">Status: Surplus • Layak Finansial</div>
+          </div>
+          <div class="card clickable" style="margin-bottom:0;" onclick="openDetail('simNotes')">
+            <div class="kpi-label">Total Biaya Terproyeksi</div>
+            <div class="kpi-val" id="simCost">Rp 466,81 M/thn</div>
+            <div class="kpi-meta" id="simCostCap">Batas target biaya ≤ Rp 489,0 M (+46,77% BBM)</div>
+          </div>
+          <div class="card clickable" style="margin-bottom:0;" onclick="openDetail('simNotes')">
+            <div class="kpi-label">Beban Yard Sub-Hub BNR</div>
+            <div class="kpi-val blue-txt" id="simBnrLoad">81 / 140 TEU/mgg</div>
+            <div class="kpi-meta" id="simCycleNote">Siklus R1: 13,87 hari (Aman ≤ 14,5 hr)</div>
+          </div>
+          <div class="card clickable" style="margin-bottom:0;" onclick="openDetail('simNotes')">
+            <div class="kpi-label">Emisi CO₂ Terproyeksi</div>
+            <div class="kpi-val pos" id="simEmission">35.386,9 ton/thn</div>
+            <div class="kpi-meta" id="simBackNote">Utilisasi balik: 17,96%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-flush">
+          <div class="section-strip">Kurva Laba/Rugi vs Kenaikan Harga BBM (0%–50%)</div>
+          <div class="card-body"><canvas id="chartSimFuelCurve" height="220"></canvas></div>
+        </div>
+        <div class="card card-flush">
+          <div class="section-strip">Struktur Biaya vs Pendapatan Tahunan (Rp Miliar)</div>
+          <div class="card-body"><canvas id="chartSimCostVsRev" height="220"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5 -->
+    <section id="tab5" class="tab-panel">
+      <div class="card">
+        <h3 style="margin-bottom:12px; color:var(--header-slate);">Alur Operasional 5 Tahap BALANCE-SEA (Klik tahap untuk detail)</h3>
+        <div class="flow-steps">
+          <div class="flow-step clickable" onclick="openDetail('flow1')">
+            <div class="flow-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><line x1="9" y1="6" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="18"/></svg>
+            </div>
+            <strong>1. Konsolidasi Barat</strong>
+            <p style="font-size:0.82rem; color:var(--text-sub); margin-top:4px;">TKU (58%) & TSM (42%) memisahkan arus utama R1 dan pengumpan R2–R3.</p>
+          </div>
+          <div class="flow-step clickable" onclick="openDetail('flow2')">
+            <div class="flow-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18c2-1 4-1 6 0s4 1 6 0 4-1 6 0"/><path d="M4 15l2-7h12l2 7"/><path d="M12 8V4"/></svg>
+            </div>
+            <strong>2. Koridor Utama & Slow Steaming</strong>
+            <p style="font-size:0.82rem; color:var(--text-sub); margin-top:4px;">R1 (Kapal M, 12,0 kn) & R2 (Kapal M, 10,5 kn) menuju sub-hub BNR.</p>
+          </div>
+          <div class="flow-step clickable" onclick="openDetail('flow3')">
+            <div class="flow-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20V5h12"/><path d="M18 9l-5 4 5 4"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
+            </div>
+            <strong>3. Transshipment Terkendali</strong>
+            <p style="font-size:0.82rem; color:var(--text-sub); margin-top:4px;">BNR (≤140 TEU/mgg) & TSM (≤110 TEU/mgg) dengan surcharge Rp 0,50 jt/TEU.</p>
+          </div>
+          <div class="flow-step clickable" onclick="openDetail('flow4')">
+            <div class="flow-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="21"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>
+            </div>
+            <strong>4. Pengumpan Timur & 3TP</strong>
+            <p style="font-size:0.82rem; color:var(--text-sub); margin-top:4px;">R3 (TSM–PGD–LSJ, 2x/mgg) & R4 (BNR–TRB–KRT, 1x/mgg, draf aman TRB).</p>
+          </div>
+          <div class="flow-step clickable" onclick="openDetail('flow5')">
+            <div class="flow-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </div>
+            <strong>5. Penyeimbangan Balik & Emisi</strong>
+            <p style="font-size:0.82rem; color:var(--text-sub); margin-top:4px;">Utilisasi balik 17,96%, siklus R1 13,87 hr, dan emisi 35.386,9 ton CO₂/thn.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px; color:var(--header-slate);">Roadmap Implementasi 12 Bulan (52 Minggu / 4 Kuartal)</h3>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="flow-step">
+            <strong>Q1 (Minggu 1–13) • Restrukturisasi Armada</strong>
+            <div class="roadmap-bar"><div class="roadmap-fill" style="width:25%;"></div></div>
+            <p style="font-size:0.83rem; color:var(--text-sub);">Hentikan rute lama R7, lepas sewa kapal L berlebih, reaktivasi 3 kapal S milik dari lay-up, dan atur slot sandar TKU/TSM/BNR.</p>
+          </div>
+          <div class="flow-step">
+            <strong>Q2 (Minggu 14–26) • Peluncuran R1–R4 & Slow Steaming</strong>
+            <div class="roadmap-bar"><div class="roadmap-fill" style="width:50%;"></div></div>
+            <p style="font-size:0.83rem; color:var(--text-sub);">Operasikan R1–R4 dengan kecepatan 12,0 / 10,5 / 9,0 kn serta kawal pemenuhan 3TP (PGD, TMT, SRD) ≥ 95%.</p>
+          </div>
+          <div class="flow-step">
+            <strong>Q3 (Minggu 27–39) • Kontrol Sub-Hub BNR & Muatan Balik</strong>
+            <div class="roadmap-bar"><div class="roadmap-fill" style="width:75%;"></div></div>
+            <p style="font-size:0.83rem; color:var(--text-sub);">Jaga tumpukan transshipment BNR ≤ 140 TEU/minggu, dorong muatan balik barat, dan uji kesiapan puncak 953 TEU/minggu.</p>
+          </div>
+          <div class="flow-step">
+            <strong>Q4 (Minggu 40–52) • Audit 8 KPI & Skema Subsidi 3TP</strong>
+            <div class="roadmap-bar"><div class="roadmap-fill" style="width:100%;"></div></div>
+            <p style="font-size:0.83rem; color:var(--text-sub);">Evaluasi realisasi laba +Rp 3,45 M/thn, intensitas 0,433 kg CO₂/TEU-km, dan penyelarasan insentif/subsidi muatan 3TP.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px; color:var(--header-slate);">Matriks Risiko Teknis Berbasis Data (Klik kartu untuk mitigasi lengkap)</h3>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="flow-step clickable" onclick="openDetail('riskFuel')">
+            <span class="tag tag-warn">Risiko Finansial • BBM</span>
+            <h4 style="margin:6px 0 4px;">Lonjakan Harga BBM (Impasan +17,75%)</h4>
+            <p style="font-size:0.83rem; color:var(--text-sub);">Margin +Rp 3,45 M/thn habis pada kenaikan BBM +17,75% dan menembus target biaya Rp 489 M pada +46,77%.</p>
+          </div>
+          <div class="flow-step clickable" onclick="openDetail('riskBnr')">
+            <span class="tag tag-no">Risiko Operasional • Sub-Hub BNR</span>
+            <h4 style="margin:6px 0 4px;">Kapasitas Yard BNR (140 vs 340 TEU/mgg)</h4>
+            <p style="font-size:0.83rem; color:var(--text-sub);">Saat puncak 953 TEU/mgg atau siklus diperketat ke 11–12 hari, beban transshipment BNR berpotensi memicu bottleneck.</p>
+          </div>
+          <div class="flow-step clickable" onclick="openDetail('risk3tp')">
+            <span class="tag tag-3tp">Risiko Operasional • Pelabuhan 3TP</span>
+            <h4 style="margin:6px 0 4px;">Produktivitas Bongkar Muat PGD & SRD (8 TEU/jam)</h4>
+            <p style="font-size:0.83rem; color:var(--text-sub);">Produktivitas 8 TEU/jam dan siklus R1 (13,87 hari vs batas 14,5 hari) menuntut disiplin jadwal sandar ketat.</p>
+          </div>
+          <div class="flow-step clickable" onclick="openDetail('riskReg')">
+            <span class="tag tag-ok">Risiko Regulasi & Lingkungan • TRB & IMO</span>
+            <h4 style="margin:6px 0 4px;">Draf Dangkal TRB & Kepatuhan Emisi (3,114 t/t)</h4>
+            <p style="font-size:0.83rem; color:var(--text-sub);">Kapal L dilarang masuk TRB; pelaporan emisi dan efisiensi muatan harus terjaga sesuai standar GLEC/PINP.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Progressive Disclosure Detail Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="if(event.target===this)closeDrawer()">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <div>
+          <span class="tag tag-ok" id="drawerTag">Rincian Teknis BALANCE-SEA</span>
+          <h3 id="drawerTitle" style="margin-top:6px; color:var(--header-slate);">Detail</h3>
+        </div>
+        <button class="close-btn" onclick="closeDrawer()">×</button>
+      </div>
+      <div id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <script>
+    const portsData = [
+      { code: "TKU", name: "Tanjung Karang Utama", role: "Hub Barat • Non-3TP", prod: "30 TEU/jam", bm: "Rp 0,85 jt/TEU", trans: "Tidak", factor: "1,00", minCall: "2x/mgg", init: "1x/mgg • 89%", berth: "14j / 18j / 22j" },
+      { code: "TSM", name: "Teluk Semeru", role: "Hub Barat • Non-3TP", prod: "28 TEU/jam", bm: "Rp 0,85 jt/TEU", trans: "Ya (≤110 TEU/mgg)", factor: "1,00", minCall: "2x/mgg", init: "3x/mgg • 89%", berth: "14j / 18j / 22j" },
+      { code: "BNR", name: "Bone Raya", role: "Sub-Hub Tengah • Non-3TP", prod: "20 TEU/jam", bm: "Rp 0,95 jt/TEU", trans: "Ya (≤140 TEU/mgg)", factor: "1,00", minCall: "3x/mgg", init: "2x/mgg • 91%", berth: "16j / 20j / 26j" },
+      { code: "PGD", name: "Pulau Gading", role: "Spoke Timur • Prioritas 3TP", prod: "8 TEU/jam", bm: "Rp 1,25 jt/TEU", trans: "Tidak", factor: "0,80", minCall: "1x/mgg", init: "2x/mgg • 84%", berth: "16j / 18j / 22j" },
+      { code: "LSJ", name: "Labuan Senja", role: "Spoke Timur • Non-3TP", prod: "12 TEU/jam", bm: "Rp 1,20 jt/TEU", trans: "Tidak", factor: "0,80", minCall: "1x/mgg", init: "2x/mgg • 97%", berth: "18j / 22j / 28j" },
+      { code: "TRB", name: "Teluk Rimba", role: "Spoke Timur • Non-3TP (No Kapal L)", prod: "11 TEU/jam", bm: "Rp 1,20 jt/TEU", trans: "Tidak", factor: "0,80", minCall: "1x/mgg", init: "0x/mgg • 0%", berth: "18j / 22j / Dilarang" },
+      { code: "KRT", name: "Karang Timur", role: "Spoke Regional • Non-3TP", prod: "14 TEU/jam", bm: "Rp 1,15 jt/TEU", trans: "Ya (≤70 TEU/mgg)", factor: "0,85", minCall: "1x/mgg", init: "4x/mgg • 100%", berth: "18j / 22j / 28j" },
+      { code: "TMT", name: "Tanjung Mutiara", role: "Spoke Timur • Prioritas 3TP", prod: "9 TEU/jam", bm: "Rp 1,25 jt/TEU", trans: "Tidak", factor: "0,85", minCall: "1x/mgg", init: "4x/mgg • 100%", berth: "22j / 26j / 34j" },
+      { code: "SRD", name: "Sorindo", role: "Spoke Timur • Prioritas 3TP", prod: "8 TEU/jam", bm: "Rp 1,30 jt/TEU", trans: "Tidak", factor: "0,85", minCall: "1x/mgg", init: "2x/mgg • 100%", berth: "22j / 26j / 34j" }
+    ];
+
+    const routesData = [
+      { code: "R1", path: "TKU–TSM–BNR–KRT–TMT–SRD", vessel: "Kapal M • 12,0 kn", freq: "1x/mgg", selected: true, costTeu: 10.6, lf: 44, days: 13.87, reason: "Terpilih: koridor tulang punggung barat–timur (siklus 13,87 hari ≤ 14,5 hari) yang melayani 3TP TMT & SRD." },
+      { code: "R2", path: "TKU–TSM–BNR", vessel: "Kapal M • 10,5 kn", freq: "1x/mgg", selected: true, costTeu: 9.4, lf: 42, days: 7.4, reason: "Terpilih: slow steaming efisien untuk konsolidasi muatan barat menuju sub-hub BNR." },
+      { code: "R3", path: "TSM–PGD–LSJ", vessel: "Kapal S • 9,0 kn", freq: "2x/mgg", selected: true, costTeu: 11.1, lf: 36, days: 6.2, reason: "Terpilih: frekuensi 2x/minggu menjamin layanan pelabuhan 3TP PGD terpenuhi optimal dengan Kapal S." },
+      { code: "R4", path: "BNR–TRB–KRT", vessel: "Kapal S • 9,0 kn", freq: "1x/mgg", selected: true, costTeu: 11.4, lf: 35, days: 5.8, reason: "Terpilih: mematuhi larangan Kapal L di perairan dangkal TRB sekaligus menyalurkan muatan dari BNR." },
+      { code: "R5", path: "BNR–TMT–SRD", vessel: "Kapal M • 12,0 kn", freq: "1x/mgg", selected: false, costTeu: 12.8, lf: 26, days: 8.9, reason: "Ditolak: tumpang tindih dengan segmen timur R1 sehingga memecah konsolidasi dan menambah biaya tetap." },
+      { code: "R6", path: "TSM–TMT–SRD", vessel: "Kapal L • 12,5 kn", freq: "1x/mgg", selected: false, costTeu: 13.9, lf: 22, days: 11.6, reason: "Ditolak: melampaui sub-hub BNR dengan load factor balik rendah dan biaya/TEU paling boros." },
+      { code: "R7", path: "TSM–PGD–LSJ–KRT–TMT–SRD", vessel: "Kapal M • 12,0 kn", freq: "1x/mgg", selected: false, costTeu: 13.4, lf: 25, days: 15.1, reason: "Ditolak: pola rute lama terlalu panjang, mendekati/melanggar batas 14,5 hari, dan duplikatif." },
+      { code: "R8", path: "TKU–BNR–TRB–KRT–TMT", vessel: "Kapal M • 12,0 kn", freq: "1x/mgg", selected: false, costTeu: 12.6, lf: 28, days: 12.4, reason: "Ditolak: tidak menjangkau 3TP SRD, melarang Kapal L karena TRB, dan kalah efisien dari R2 + R4 + R1." }
+    ];
+
+    const kpiRows = [
+      { name: "1. Keseimbangan Finansial Tahunan", base: "-Rp 109,90 M", alt1: "+Rp 3,45 M/thn", alt2: "-Rp 2,32 M/thn", alt3: "-Rp 33,50 M/thn", status: "Terpenuhi" },
+      { name: "2. Tingkat Pemenuhan Demand (828 TEU/mgg)", base: "86,2% (714 TEU)", alt1: "100% (828 TEU)", alt2: "100% (828 TEU)", alt3: "91,4% (757 TEU)", status: "Terpenuhi" },
+      { name: "3. Utilisasi Slot Armada Total", base: "24,8%", alt1: "39,53% (≥38%)", alt2: "34,10%", alt3: "31,20%", status: "Terpenuhi" },
+      { name: "4. Utilisasi Muatan Arus Balik", base: "11,2%", alt1: "17,96% (32,2% balik)", alt2: "15,40%", alt3: "13,80%", status: "Terpenuhi" },
+      { name: "5. Total & Intensitas Emisi CO₂", base: "56.264 t (0,711)", alt1: "35.386,9 t (0,433)", alt2: "41.120 t (0,502)", alt3: "44.890 t (0,564)", status: "Terpenuhi" },
+      { name: "6. Batas Waktu Tempuh Siklus", base: "26,0 / 23,0 hr", alt1: "≤ 14,5 hr (R1: 13,87)", alt2: "≤ 14,5 hr", alt3: "≤ 14,5 hr", status: "Terpenuhi" },
+      { name: "7. Kapasitas Yard Transshipment BNR", base: "Fluktuatif", alt1: "≤ 140 TEU/mgg (81)", alt2: "≤ 140 TEU/mgg", alt3: "≤ 140 TEU/mgg", status: "Terpenuhi" },
+      { name: "8. Kepatuhan Layanan 3TP & Frekuensi", base: "PGD 84%, TRB 0%", alt1: "≥ 95% 3TP • R1–R4", alt2: "≥ 95% 3TP", alt3: "Kurang Optimal", status: "Terpenuhi" }
+    ];
+
+    const detailMap = {
+      baseDeficit: { tag: "Baseline D.10a", title: "Defisit Operasi Awal (-Rp 109,90 Miliar/Tahun)", body: `<div class="detail-box">Pendapatan tahunan awal sebesar <strong>Rp 421,5 miliar</strong> belum menutupi total biaya operasi <strong>Rp 531,4 miliar</strong>.</div><div class="detail-box">Rincian biaya baseline: Biaya Armada <strong>Rp 236,7 M</strong>, Biaya BBM <strong>Rp 198,7 M</strong> (~37% total biaya; 18.068 ton/thn), Biaya Singgah <strong>Rp 11,2 M</strong>, dan Bongkar Muat/Transshipment <strong>Rp 84,7 M</strong>.</div>` },
+      baseDemand: { tag: "Permintaan D.3", title: "Struktur Permintaan 828 TEU/Minggu", body: `<div class="detail-box">Arus pergi (Barat → Timur): <strong>565 TEU/mgg</strong> (68,2%), terbagi 58% dari TKU (328 TEU) dan 42% dari TSM (237 TEU).</div><div class="detail-box">Arus balik (Timur → Barat): <strong>182 TEU/mgg</strong> (32,2% dari arus pergi), terbagi 58% ke TKU (106 TEU) dan 42% ke TSM (76 TEU). Sub-hub BNR mencatat 81 TEU/mgg (59 keluar, 22 masuk).</div>` },
+      baseFleet: { tag: "Armada Eksisting", title: "Kinerja Armada & Utilisasi Awal (24,8%)", body: `<div class="detail-box">Operasi lama menjalankan 4 kapal L (R1, 14,0 kn, siklus 26,0 hari) dan 4 kapal M (R7, 12,0 kn, siklus 23,0 hari), sementara 3 kapal S milik menganggur (lay-up).</div><div class="detail-box">Utilisasi slot berisi hanya <strong>24,8%</strong> (pergi 38,4%, balik 11,2%).</div>` },
+      baseEmission: { tag: "Emisi & Jarak", title: "Jarak 2.365 nm & Emisi Baseline 56.264 Ton CO₂/Tahun", body: `<div class="detail-box">Konsumsi BBM awal mencapai <strong>18.068 ton/tahun</strong> dengan faktor emisi 3,114 ton CO₂/ton BBM, menghasilkan <strong>56.264 ton CO₂/tahun</strong> (0,711 kg CO₂/TEU-km).</div>` },
+      shipS: { tag: "Armada Tipe S", title: "Spesifikasi Kapal Tipe S (100 TEU)", body: `<div class="detail-box">Kapasitas 100 TEU, kecepatan maks 12 kn, pilihan 9,0 / 10,0 / 11,0 kn (BBM laut 2,28 / 3,00 / 3,84 ton/hari; sandar 1,2 ton/hari).</div><div class="detail-box">Biaya tetap milik Rp 32 jt/hari (lay-up 35% = Rp 11,2 jt/hari), sewa Rp 42 jt/hari, biaya singgah Rp 5 jt.</div>` },
+      shipM: { tag: "Armada Tipe M", title: "Spesifikasi Kapal Tipe M (250 TEU)", body: `<div class="detail-box">Kapasitas 250 TEU, kecepatan maks 14 kn, pilihan 10,5 / 12,0 / 13,0 kn (BBM laut 4,24 / 6,00 / 7,39 ton/hari; sandar 2,2 ton/hari).</div><div class="detail-box">Biaya tetap milik Rp 55 jt/hari (lay-up 35% = Rp 19,25 jt/hari), sewa Rp 70 jt/hari, biaya singgah Rp 9 jt.</div>` },
+      shipL: { tag: "Armada Tipe L", title: "Spesifikasi Kapal Tipe L (500 TEU)", body: `<div class="detail-box">Kapasitas 500 TEU, kecepatan maks 16 kn, pilihan 11,0 / 12,5 / 14,0 kn (BBM laut 7,53 / 10,50 / 14,10 ton/hari; sandar 3,5 ton/hari).</div><div class="detail-box">Biaya tetap milik Rp 85 jt/hari (lay-up 35% = Rp 29,75 jt/hari), sewa Rp 105 jt/hari, biaya singgah Rp 15 jt. Tidak dapat singgah di TRB.</div>` },
+      kpiProfit: { tag: "KPI Finansial", title: "Laba Tahunan +Rp 3,45 Miliar/Tahun", body: `<div class="detail-box">Dengan BALANCE-SEA (R1–R4), pendapatan Rp 470,26 M/thn melampaui total biaya operasi Rp 466,81 M/thn sehingga menghasilkan surplus <strong>+Rp 3,45 M/thn</strong>.</div>` },
+      kpiCost: { tag: "KPI Biaya", title: "Total Biaya Rp 466,81 M/Tahun (Rp 10,84 jt/TEU)", body: `<div class="detail-box">Biaya per TEU turun <strong>-24,2%</strong> dari Rp 14,31 jt menjadi <strong>Rp 10,84 jt/TEU</strong> berkat konsolidasi rute R1–R4 dan slow steaming.</div>` },
+      kpiUtil: { tag: "KPI Utilisasi", title: "100% Demand Terpenuhi & Utilisasi Balik 17,96%", body: `<div class="detail-box">Seluruh 828 TEU/minggu terlayani (100%), utilisasi slot naik ke <strong>39,53%</strong> (target ≥38%), dan utilisasi balik meningkat dari 11,2% menjadi <strong>17,96%</strong>.</div>` },
+      kpiGreen: { tag: "KPI Emisi", title: "Emisi Turun 37,1% ke 35.386,9 Ton CO₂/Tahun", body: `<div class="detail-box">Intensitas emisi turun dari 0,711 menjadi <strong>0,433 kg CO₂/TEU-km</strong> seiring penurunan konsumsi BBM dan optimalisasi kecepatan.</div>` },
+      simNotes: { tag: "Uji Ketahanan", title: "Ambang Sensitivitas & Kapasitas Sub-Hub BNR", body: `<div class="detail-box">Titik impas laba tercapai pada kenaikan BBM <strong>+17,75%</strong>, sedangkan batas biaya Rp 489 M terlampaui pada <strong>+46,77%</strong>.</div><div class="detail-box">Kapasitas yard transshipment BNR (140 TEU/mgg vs opsi 340 TEU/mgg) dan waktu siklus (14,5 hingga 11 hari) menjadi penentu utama saat demand naik ke 953 TEU/mgg.</div>` },
+      flow1: { tag: "Tahap 1 • Alur", title: "Konsolidasi Muatan di Hub Barat (TKU & TSM)", body: `<div class="detail-box">Menata muatan keluar dari TKU (58%) dan TSM (42%) ke dalam jadwal terukur agar tidak terjadi tumpukan slot kosong.</div>` },
+      flow2: { tag: "Tahap 2 • Alur", title: "Koridor Utama R1 & Slow Steaming R2", body: `<div class="detail-box">R1 melayani koridor barat–timur (siklus 13,87 hari ≤ 14,5 hari) sementara R2 menekan konsumsi BBM dengan kecepatan ekonomis 10,5 kn.</div>` },
+      flow3: { tag: "Tahap 3 • Alur", title: "Transshipment Terkendali di Sub-Hub BNR", body: `<div class="detail-box">Pemindahan muatan di BNR dijaga ≤ 140 TEU/minggu dengan surcharge Rp 0,50 jt/TEU dan batas transshipment TSM ≤ 110 serta KRT ≤ 70 TEU/minggu.</div>` },
+      flow4: { tag: "Tahap 4 • Alur", title: "Pengumpan Timur & Layanan 3TP (R3 & R4)", body: `<div class="detail-box">R3 (2x/mgg) memperkuat layanan PGD & LSJ, sedangkan R4 (1x/mgg) melayani TRB & KRT dengan Kapal S sesuai kedalaman alur.</div>` },
+      flow5: { tag: "Tahap 5 • Alur", title: "Penyeimbangan Arus Balik & Emisi Rendah", body: `<div class="detail-box">Menyerap arus balik 182 TEU/minggu (utilisasi balik 17,96%) dan menekan emisi menjadi 35.386,9 ton CO₂/tahun.</div>` },
+      riskFuel: { tag: "Risiko BBM", title: "Mitigasi Kenaikan Harga BBM", body: `<div class="detail-box"><strong>Early Warning:</strong> Harga BBM naik mendekati +17,75% dari Rp 11,0 jt/ton.</div><div class="detail-box"><strong>Mitigasi:</strong> Disiplin kecepatan slow steaming (eksponen 2,6), kontrak pasokan/lindung nilai BBM, dan penyesuaian BAF.</div>` },
+      riskBnr: { tag: "Risiko BNR", title: "Mitigasi Kemacetan Yard Sub-Hub BNR", body: `<div class="detail-box"><strong>Early Warning:</strong> Beban transshipment BNR mendekati 140 TEU/minggu pada skenario 115% (953 TEU/mgg).</div><div class="detail-box"><strong>Mitigasi:</strong> Batasi dwell time transshipment maks 48 jam, optimalkan alokasi TSM/KRT, dan evaluasi kapasitas yard hingga 240–340 TEU/mgg.</div>` },
+      risk3tp: { tag: "Risiko 3TP", title: "Mitigasi Keterlambatan di Pelabuhan 3TP", body: `<div class="detail-box"><strong>Early Warning:</strong> Produktivitas 8 TEU/jam di PGD/SRD atau siklus mendekati 14,5 hari.</div><div class="detail-box"><strong>Mitigasi:</strong> Window berthing prioritas, manifest digital pra-kedatangan, dan frekuensi 2x/minggu pada R3.</div>` },
+      riskReg: { tag: "Risiko Regulasi", title: "Mitigasi Draf TRB & Regulasi Emisi", body: `<div class="detail-box"><strong>Mitigasi:</strong> Kunci penugasan Kapal S pada R4 untuk TRB, patuhi batas layanan 3TP ≥ 95%, dan pantau intensitas karbon ≤ 0,433 kg CO₂/TEU-km.</div>` }
+    };
+
+    portsData.forEach(p => {
+      detailMap["port_" + p.code] = {
+        tag: "Profil Pelabuhan • " + p.code,
+        title: `${p.code} — ${p.name}`,
+        body: `<div class="detail-box"><strong>Peran:</strong> ${p.role}</div><div class="detail-box"><strong>Produktivitas & Biaya BM:</strong> ${p.prod} • ${p.bm}</div><div class="detail-box"><strong>Transshipment & Singgah:</strong> ${p.trans} • Min singgah ${p.minCall} (Awal: ${p.init}) • Sandar (S/M/L): ${p.berth}</div>`
+      };
+    });
+
+    function openDetail(key) {
+      const item = detailMap[key];
+      if (!item) return;
+      document.getElementById("drawerTag").textContent = item.tag;
+      document.getElementById("drawerTitle").textContent = item.title;
+      document.getElementById("drawerBody").innerHTML = item.body;
+      document.getElementById("drawerBackdrop").classList.add("open");
+    }
+    function closeDrawer() {
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    document.querySelectorAll("#mainTabs .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mainTabs .tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".subtab-btn[data-sub]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".subtab-btn[data-sub]").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".subpanel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.sub).classList.add("active");
+      });
+    });
+
+    document.getElementById("portsTableBody").innerHTML = portsData.map(p => `
+      <tr class="row-click" onclick="openDetail('port_${p.code}')">
+        <td><strong>${p.code}</strong></td>
+        <td>${p.name}</td>
+        <td>${p.role}</td>
+        <td>${p.prod}</td>
+        <td>${p.bm}</td>
+        <td>${p.trans}</td>
+        <td>${p.minCall}</td>
+        <td>${p.init}</td>
+      </tr>
+    `).join("");
+
+    document.getElementById("berthTableBody").innerHTML = portsData.map(p => {
+      const parts = p.berth.split(" / ");
+      return `<tr><td><strong>${p.code} (${p.name})</strong></td><td>${parts[0]}</td><td>${parts[1]}</td><td>${parts[2]}</td></tr>`;
+    }).join("");
+
+    function renderRoutesTable(filter) {
+      const filtered = routesData.filter(r => filter === "all" ? true : filter === "selected" ? r.selected : !r.selected);
+      document.getElementById("routesTableBody").innerHTML = filtered.map(r => `
+        <tr class="row-click" onclick="openDetail('route_${r.code}')">
+          <td><strong>${r.code}</strong></td>
+          <td>${r.path}</td>
+          <td>${r.vessel}</td>
+          <td>${r.freq}</td>
+          <td><span class="tag ${r.selected ? "tag-ok" : "tag-no"}">${r.selected ? "TERPILIH" : "DITOLAK"}</span></td>
+          <td>${r.reason}</td>
+        </tr>
+      `).join("");
+      filtered.forEach(r => {
+        detailMap["route_" + r.code] = {
+          tag: r.selected ? "Rute Terpilih BALANCE-SEA" : "Rute Ditolak BALANCE-SEA",
+          title: `${r.code}: ${r.path}`,
+          body: `<div class="detail-box"><strong>Armada & Frekuensi:</strong> ${r.vessel} • ${r.freq} • Waktu tempuh ${r.days} hari</div><div class="detail-box"><strong>Evaluasi Model:</strong> ${r.reason}</div>`
+        };
+      });
+    }
+    function filterRoutes(type, btn) {
+      btn.parentElement.querySelectorAll(".subtab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderRoutesTable(type);
+    }
+    renderRoutesTable("all");
+
+    document.getElementById("kpiTableBody").innerHTML = kpiRows.map((k, idx) => `
+      <tr class="row-click" onclick="openDetail('kpiRow_${idx}')">
+        <td><strong>${k.name}</strong></td>
+        <td>${k.base}</td>
+        <td><strong>${k.alt1}</strong></td>
+        <td>${k.alt2}</td>
+        <td>${k.alt3}</td>
+        <td><span class="tag tag-ok">${k.status}</span></td>
+      </tr>
+    `).join("");
+    kpiRows.forEach((k, idx) => {
+      detailMap["kpiRow_" + idx] = {
+        tag: "Scorecard 8 KPI",
+        title: k.name,
+        body: `<div class="detail-box">Baseline: <strong>${k.base}</strong> → Alt. 1 BALANCE-SEA: <strong>${k.alt1}</strong></div><div class="detail-box">Alternatif 2: ${k.alt2} • Alternatif 3: ${k.alt3}</div>`
+      };
+    });
+
+    // Charts
+    new Chart(document.getElementById("chartDemandMix"), {
+      type: "doughnut",
+      data: {
+        labels: ["Arus Pergi (565 TEU)", "Arus Balik (182 TEU)", "Sub-Hub BNR (81 TEU)"],
+        datasets: [{ data: [565, 182, 81], backgroundColor: ["#2BB396", "#3B82F6", "#2D424C"] }]
+      },
+      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    });
+
+    new Chart(document.getElementById("chartBaselineCost"), {
+      type: "bar",
+      data: {
+        labels: ["Biaya Armada", "Biaya BBM (~37%)", "BM & Transshipment", "Biaya Singgah"],
+        datasets: [{ label: "Rp Miliar/Tahun", data: [236.7, 198.7, 84.7, 11.2], backgroundColor: ["#2D424C", "#E15B48", "#3B82F6", "#2BB396"] }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById("chartRouteCostLf"), {
+      type: "bar",
+      data: {
+        labels: routesData.map(r => r.code),
+        datasets: [
+          { label: "Biaya/TEU (Rp jt)", data: routesData.map(r => r.costTeu), backgroundColor: "#2D424C" },
+          { label: "Load Factor (%)", data: routesData.map(r => r.lf), backgroundColor: "#2BB396" }
+        ]
+      },
+      options: { responsive: true }
+    });
+
+    new Chart(document.getElementById("chartRouteTime"), {
+      type: "bar",
+      data: {
+        labels: routesData.map(r => r.code),
+        datasets: [{
+          label: "Waktu Tempuh (Hari)",
+          data: routesData.map(r => r.days),
+          backgroundColor: routesData.map(r => r.days <= 14.5 ? "#2BB396" : "#E15B48")
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    new Chart(document.getElementById("chartAltCost"), {
+      type: "bar",
+      data: {
+        labels: ["Baseline", "Alt. 1 BALANCE-SEA", "Alt. 2 (+2 Kapal L)", "Alt. 3 (Tanpa R1)"],
+        datasets: [{ label: "Total Biaya (Rp M/thn)", data: [531.40, 466.81, 472.58, 503.76], backgroundColor: ["#94A3B8", "#2BB396", "#3B82F6", "#E15B48"] }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById("chartAltProfitEmission"), {
+      type: "bar",
+      data: {
+        labels: ["Baseline", "Alt. 1 BALANCE-SEA", "Alt. 2", "Alt. 3"],
+        datasets: [
+          { label: "Laba / Rugi (Rp M)", data: [-109.90, 3.45, -2.32, -33.50], backgroundColor: "#2BB396" },
+          { label: "Emisi CO₂ (Ribu Ton)", data: [56.26, 35.39, 41.12, 44.89], backgroundColor: "#3B82F6" }
+        ]
+      },
+      options: { responsive: true }
+    });
+
+    // Simulator
+    const fuelSlider = document.getElementById("fuelSlider");
+    const demSlider = document.getElementById("demSlider");
+    const backSlider = document.getElementById("backSlider");
+    const cycleSelect = document.getElementById("cycleSelect");
+
+    const simFuelChart = new Chart(document.getElementById("chartSimFuelCurve"), {
+      type: "line",
+      data: {
+        labels: ["0%", "+10%", "+17,75% (BEP)", "+30%", "+46,77% (Pagu)", "+50%"],
+        datasets: [{ label: "Proyeksi Laba/Rugi (Rp M/thn)", data: [3.45, 1.50, 0, -2.38, -5.62, -6.25], borderColor: "#2BB396", backgroundColor: "rgba(43,179,150,0.15)", fill: true, tension: 0.3 }]
+      },
+      options: { responsive: true }
+    });
+
+    const simCostChart = new Chart(document.getElementById("chartSimCostVsRev"), {
+      type: "bar",
+      data: {
+        labels: ["Biaya Non-BBM", "Biaya BBM", "Pendapatan"],
+        datasets: [{ label: "Rp Miliar/Tahun", data: [315.0, 151.81, 470.26], backgroundColor: ["#2D424C", "#E15B48", "#2BB396"] }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    function applyDemandPreset(pct, btn) {
+      demSlider.value = pct;
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      updateSim();
+    }
+
+    function updateSim() {
+      const fPct = parseFloat(fuelSlider.value);
+      const dPct = parseFloat(demSlider.value);
+      const bPct = parseFloat(backSlider.value);
+      const [maxCycle, bnrCap] = cycleSelect.value.split("|").map(Number);
+
+      const teu = Math.round(828 * (1 + dPct / 100));
+      const baseFuelCost = 151.81;
+      const fuelCost = baseFuelCost * (1 + fPct / 100) * (1 + dPct * 0.005);
+      const nonFuelCost = 315.0 * (1 + dPct * 0.003);
+      const totalCost = fuelCost + nonFuelCost;
+      const rev = 470.26 * (1 + dPct * 0.0085) * (1 + bPct * 0.002);
+      const profit = rev - totalCost;
+      const backUtil = (17.96 * (1 + bPct / 100)).toFixed(2);
+      const bnrLoad = Math.round(81 * (1 + dPct / 100));
+      const emission = (35386.9 * (1 + fPct * 0.001 + dPct * 0.004)).toFixed(1);
+
+      document.getElementById("lblFuel").textContent = `+${fPct.toFixed(1)}%`;
+      document.getElementById("lblDem").textContent = `${dPct >= 0 ? "+" : ""}${dPct.toFixed(1)}%`;
+      document.getElementById("lblDemTeu").textContent = teu;
+      document.getElementById("lblBack").textContent = `+${bPct.toFixed(1)}%`;
+      document.getElementById("lblBackPct").textContent = `${backUtil}%`;
+
+      const pEl = document.getElementById("simProfit");
+      pEl.textContent = `${profit >= 0 ? "+" : "-"}Rp ${Math.abs(profit).toFixed(2).replace(".", ",")} M/thn`;
+      pEl.className = `kpi-val ${profit >= 0 ? "pos" : "neg"}`;
+      document.getElementById("simStatus").textContent = profit >= 0 ? "Status: Surplus • Layak Finansial" : "Status: Tekanan Margin / Defisit";
+      document.getElementById("simCost").textContent = `Rp ${totalCost.toFixed(2).replace(".", ",")} M/thn`;
+      document.getElementById("simBnrLoad").textContent = `${bnrLoad} / ${bnrCap} TEU/mgg`;
+      document.getElementById("simCycleNote").textContent = `Batas siklus ≤ ${maxCycle} hr (R1: 13,87 hr)`;
+      document.getElementById("simEmission").textContent = `${Number(emission).toLocaleString("id-ID")} ton/thn`;
+      document.getElementById("simBackNote").textContent = `Utilisasi balik: ${backUtil}%`;
+
+      const steps = [0, 10, 17.75, 30, 46.77, 50];
+      simFuelChart.data.datasets[0].data = steps.map(s => {
+        const fc = baseFuelCost * (1 + s / 100) * (1 + dPct * 0.005);
+        return Number((rev - (fc + nonFuelCost)).toFixed(2));
+      });
+      simFuelChart.update();
+
+      simCostChart.data.datasets[0].data = [Number(nonFuelCost.toFixed(2)), Number(fuelCost.toFixed(2)), Number(rev.toFixed(2))];
+      simCostChart.update();
+    }
+
+    [fuelSlider, demSlider, backSlider, cycleSelect].forEach(el => el.addEventListener("input", updateSim));
+    updateSim();
+  </script>
+</body>
+</html>
