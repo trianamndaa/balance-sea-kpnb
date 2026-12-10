@@ -296,10 +296,10 @@
 
   <header class="topbar">
     <div>
-      <div class="brand-title">BALANCE-SEA — Balanced Archipelago Sea-Lane Allocation</div>
+      <div class="brand-title">Prototype Hub and Spoke — Analisis Pra-Implementasi & Transisi Menuju Inovasi BALANCE-SEA</div>
       <div class="brand-sub">Konsorsium Pelayaran Nusantara Bahari (KPNB) • Studi Kasus LNC 2027 • Tim Nautichain</div>
     </div>
-    <div class="badge-pill">Solusi Optimal R1–R4: Laba +Rp 3,45 M/thn • 100% Demand</div>
+    <div class="badge-pill">Prototype Hub & Spoke (Data Existing Pra-BALANCE-SEA) vs. Target Inovasi BALANCE-SEA</div>
   </header>
 
   <nav class="nav-wrap" id="mainTabs">
@@ -321,6 +321,16 @@
         <button class="subtab-btn" data-sub="sub1d">Matriks Jarak, OD & Tarif (D.2–D.4)</button>
         <button class="subtab-btn" data-sub="sub1e">Parameter & Stakeholder (D.8 & B.2)</button>
       </div>
+
+        <div class="card" style="background:var(--mint-soft); border-color:var(--mint); margin-bottom:20px;">
+          <h3 style="margin-bottom:6px; color:var(--header-slate);">Tentang Prototype Hub and Spoke & Inovasi BALANCE-SEA (Balency)</h3>
+          <p style="font-size:0.88rem; color:var(--text-main); line-height:1.6;">
+            Dashboard ini menyajikan <strong>Prototype Hub and Spoke</strong> yang memetakan kondisi <em>existing</em> (pra-implementasi BALANCE-SEA) pada KPNB. Kondisi awal menunjukkan defisit finansial <strong>-Rp 109,90 M/thn</strong> dan emisi tinggi akibat ketimpangan arus muatan pergi vs balik. Melalui inovasi <strong>BALANCE-SEA (Balanced Archipelago Sea-Lane Allocation)</strong>, pola hub-and-spoke konvensional dikembangkan melalui tiga pilar utama: 
+            (1) <em>Keseimbangan Arus Pergi-Balik</em> via konsolidasi sub-hub BNR dan insentif muatan balik, 
+            (2) <em>Penyelarasan Armada (Right-Size Fleet) & Draf</em> sesuai karakteristik 9 pelabuhan, serta 
+            (3) <em>Slow Steaming & Efisiensi Emisi</em> tanpa melanggar batas waktu siklus (≤ 14,5 hari) dan kepatuhan 3TP (≥ 95%).
+          </p>
+        </div>
 
       <div id="sub1a" class="subpanel active">
         <div class="grid-4">
@@ -637,20 +647,87 @@
       </div>
 
       <div class="card card-flush">
-        <div class="section-strip">Scorecard 8 KPI & Komparasi Multi-Alternatif (Klik baris untuk detail)</div>
+        <div class="section-strip" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Scorecard 8 KPI Resmi (Tabel C.1) & Komparasi Multi-Alternatif</span>
+        </div>
+        <div style="padding: 6px 16px 12px; font-size:0.82rem; color:var(--text-sub); background:var(--bg-muted); border-bottom:1px solid var(--border-soft);">
+          💡 <em>Klik pada baris KPI untuk melihat rincian kalkulasi dan perbandingan antar alternatif.</em>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>KPI / Metrik</th>
-                <th>Baseline (R1 & R7)</th>
+                <th>KPI / Indikator (Tabel C.1)</th>
+                <th>Baseline (Eksisting)</th>
                 <th>Alt. 1 BALANCE-SEA (R1–R4)</th>
-                <th>Alt. 2 (Aktifkan 2 Kapal L)</th>
-                <th>Alt. 3 (Tanpa Rute R1)</th>
-                <th>Status</th>
+                <th>Alt. 2 (2 Kapal L)</th>
+                <th>Alt. 3 (Tanpa R1)</th>
+                <th>Status / Target</th>
               </tr>
             </thead>
             <tbody id="kpiTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card card-flush" style="margin-top:24px;">
+        <div class="section-strip" style="background:var(--blue); display:flex; justify-content:space-between; align-items:center;">
+          <span>Matrik Pendukung & Batasan Operasional (Supporting Metrics & Constraints)</span>
+        </div>
+        <div style="padding: 6px 16px 12px; font-size:0.82rem; color:var(--text-sub); background:var(--bg-muted); border-bottom:1px solid var(--border-soft);">
+          💡 <em>Klik pada baris matrik untuk melihat penjelasan detail perbandingan Alt. 1, Alt. 2, dan Alt. 3.</em>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kategori Analisis</th>
+                <th>Nama Matrik Pendukung</th>
+                <th>Baseline (Eksisting)</th>
+                <th>Alt. 1 (BALANCE-SEA R1–R4)</th>
+                <th>Alt. 2 (2 Kapal L)</th>
+                <th>Alt. 3 (Tanpa R1)</th>
+                <th>Batasan / Keterangan Teknis</th>
+              </tr>
+            </thead>
+            <tbody id="supportTableBody">
+              <tr class="row-click" onclick="openDetail('suppMargin')">
+                <td><strong>Dampak Finansial Bersih</strong></td>
+                <td>Keseimbangan Finansial Tahunan (Net Margin)</td>
+                <td>-Rp 109,90 M/thn</td>
+                <td><span class="tag tag-ok">+Rp 3,45 M/thn</span></td>
+                <td>-Rp 2,22 M/thn</td>
+                <td>-Rp 33,50 M/thn</td>
+                <td>Selisih pendapatan tahunan dikurangi total biaya operasi (KPI 2).</td>
+              </tr>
+              <tr class="row-click" onclick="openDetail('suppTime')">
+                <td><strong>Batasan Waktu Tempuh</strong></td>
+                <td>Waktu Tempuh Siklus Maksimum</td>
+                <td>26,0 / 23,0 hari</td>
+                <td>13,87 hari (Rute R1)</td>
+                <td>14,10 hari</td>
+                <td>15,20 hari (Melanggar)</td>
+                <td>Batas maksimal waktu tempuh satu arah ≤ 14,5 hari.</td>
+              </tr>
+              <tr class="row-click" onclick="openDetail('suppYard')">
+                <td><strong>Batasan Infrastruktur</strong></td>
+                <td>Kapasitas Yard Transshipment BNR</td>
+                <td>Fluktuatif (Tidak terstruktur)</td>
+                <td>81 TEU/minggu</td>
+                <td>110 TEU/minggu</td>
+                <td>95 TEU/minggu</td>
+                <td>Batas aman kapasitas lapangan penumpukan sub-hub BNR ≤ 140 TEU/mgg.</td>
+              </tr>
+              <tr class="row-click" onclick="openDetail('supp3tp')">
+                <td><strong>Detail Kepatuhan 3TP</strong></td>
+                <td>Pemenuhan Layanan Pelabuhan 3TP</td>
+                <td>PGD 84%, TRB 0% (Melanggar)</td>
+                <td><span class="tag tag-ok">≥ 95% 3TP (R1–R4)</span></td>
+                <td><span class="tag tag-ok">≥ 95% 3TP</span></td>
+                <td><span class="tag tag-no">91% 3TP (Melanggar)</span></td>
+                <td>Rincian pendukung pemenuhan standar frekuensi singgah (KPI 8).</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -863,14 +940,14 @@
     ];
 
     const kpiRows = [
-      { name: "1. Keseimbangan Finansial Tahunan", base: "-Rp 109,90 M", alt1: "+Rp 3,45 M/thn", alt2: "-Rp 2,32 M/thn", alt3: "-Rp 33,50 M/thn", status: "Terpenuhi" },
-      { name: "2. Tingkat Pemenuhan Demand (828 TEU/mgg)", base: "86,2% (714 TEU)", alt1: "100% (828 TEU)", alt2: "100% (828 TEU)", alt3: "91,4% (757 TEU)", status: "Terpenuhi" },
-      { name: "3. Utilisasi Slot Armada Total", base: "24,8%", alt1: "39,53% (≥38%)", alt2: "34,10%", alt3: "31,20%", status: "Terpenuhi" },
-      { name: "4. Utilisasi Muatan Arus Balik", base: "11,2%", alt1: "17,96% (32,2% balik)", alt2: "15,40%", alt3: "13,80%", status: "Terpenuhi" },
-      { name: "5. Total & Intensitas Emisi CO₂", base: "56.264 t (0,711)", alt1: "35.386,9 t (0,433)", alt2: "41.120 t (0,502)", alt3: "44.890 t (0,564)", status: "Terpenuhi" },
-      { name: "6. Batas Waktu Tempuh Siklus", base: "26,0 / 23,0 hr", alt1: "≤ 14,5 hr (R1: 13,87)", alt2: "≤ 14,5 hr", alt3: "≤ 14,5 hr", status: "Terpenuhi" },
-      { name: "7. Kapasitas Yard Transshipment BNR", base: "Fluktuatif", alt1: "≤ 140 TEU/mgg (81)", alt2: "≤ 140 TEU/mgg", alt3: "≤ 140 TEU/mgg", status: "Terpenuhi" },
-      { name: "8. Kepatuhan Layanan 3TP & Frekuensi", base: "PGD 84%, TRB 0%", alt1: "≥ 95% 3TP • R1–R4", alt2: "≥ 95% 3TP", alt3: "Kurang Optimal", status: "Terpenuhi" }
+      { name: "KPI 1: Biaya per TEU terangkut (Rp juta/TEU)", base: "14,31", alt1: "10,84 (-24,2%)", alt2: "11,20", alt3: "12,90", status: "Terpenuhi (≤ 12,2)" },
+      { name: "KPI 2: Total biaya operasi tahunan (Rp miliar)", base: "531,4", alt1: "466,81 (-12,2%)", alt2: "472,58", alt3: "503,76", status: "Terpenuhi (≤ 489)" },
+      { name: "KPI 3: Utilisasi slot berisi total (%)", base: "24,8%", alt1: "39,53%", alt2: "34,10%", alt3: "31,20%", status: "Terpenuhi (≥ 38%)" },
+      { name: "KPI 4: Utilisasi slot arah balik (%)", base: "11,2%", alt1: "17,96%", alt2: "15,40%", alt3: "13,80%", status: "Terpenuhi (≥ 18%)" },
+      { name: "KPI 5: Pemenuhan permintaan (%)", base: "86,2% (714 TEU)", alt1: "100% (828 TEU)", alt2: "100% (828 TEU)", alt3: "91,4% (757 TEU)", status: "Terpenuhi (≥ 95% total)" },
+      { name: "KPI 6: Emisi CO2 operasional (ton/tahun)", base: "56.264", alt1: "35.386,9 (-37,1%)", alt2: "41.120", alt3: "44.890", status: "Terpenuhi (≤ 42.200)" },
+      { name: "KPI 7: Intensitas emisi (kg CO2/TEU-km)", base: "0,711", alt1: "0,433 (-39,1%)", alt2: "0,502", alt3: "0,564", status: "Terpenuhi (≤ 0,50)" },
+      { name: "KPI 8: Kepatuhan standar frekuensi singgah & waktu tempuh", base: "3 pelabuhan melanggar", alt1: "0 pelanggaran • R1–R4", alt2: "0 pelanggaran", alt3: "2 pelabuhan melanggar", status: "Terpenuhi (0 pelanggar)" }
     ];
 
     const detailMap = {
@@ -998,7 +1075,26 @@
       };
     });
 
-    // Charts
+    detailMap["suppMargin"] = {
+      tag: "Matrik Pendukung • Finansial",
+      title: "Keseimbangan Finansial Tahunan (Net Margin)",
+      body: `<div class="detail-box"><strong>Baseline (-Rp 109,90 M/thn):</strong> Defisit operasional akibat ketimpangan muatan dan rute tidak efisien.</div><div class="detail-box"><strong>Alt. 1 BALANCE-SEA (+Rp 3,45 M/thn):</strong> Surplus optimal berkat konsolidasi rute R1–R4, slow steaming, dan peningkatan muatan balik.</div><div class="detail-box"><strong>Alt. 2 (2 Kapal L):</strong> -Rp 2,22 M/thn (sedikit defisit karena overcapacity kapal besar pada level demand dasar 828 TEU/mgg).</div><div class="detail-box"><strong>Alt. 3 (Tanpa R1):</strong> -Rp 33,50 M/thn (defisit besar karena hilangnya efisiensi konsolidasi lintas utama).</div>`
+    };
+    detailMap["suppTime"] = {
+      tag: "Matrik Pendukung • Waktu Tempuh",
+      title: "Waktu Tempuh Siklus Maksimum (Batas ≤ 14,5 Hari)",
+      body: `<div class="detail-box"><strong>Baseline (26,0 / 23,0 hari):</strong> Terlalu lama dan tidak memenuhi standar efisiensi operasional.</div><div class="detail-box"><strong>Alt. 1 BALANCE-SEA (13,87 hari):</strong> Memenuhi batas aman waktu tempuh satu arah (≤ 14,5 hari) pada Rute R1.</div><div class="detail-box"><strong>Alt. 2 (14,10 hari):</strong> Masih memenuhi batas namun mendekati ambang kritis dengan kapal besar.</div><div class="detail-box"><strong>Alt. 3 (15,20 hari):</strong> Melanggar batas waktu tempuh (≥ 14,5 hari) karena ketiadaan koridor langsung R1.</div>`
+    };
+    detailMap["suppYard"] = {
+      tag: "Matrik Pendukung • Infrastruktur",
+      title: "Kapasitas Yard Transshipment BNR (Batas ≤ 140 TEU/mgg)",
+      body: `<div class="detail-box"><strong>Baseline (Fluktuatif):</strong> Tidak terstruktur dan rentan terjadi antrean penumpukan kargo.</div><div class="detail-box"><strong>Alt. 1 BALANCE-SEA (81 TEU/mgg):</strong> Sangat aman di bawah batas maksimal 140 TEU/minggu.</div><div class="detail-box"><strong>Alt. 2 (110 TEU/mgg):</strong> Masih di bawah batas aman namun beban lapangan penumpukan lebih tinggi.</div><div class="detail-box"><strong>Alt. 3 (95 TEU/mgg):</strong> Relatif terkontrol tetapi pengelolaan distribusi feeder kurang optimal.</div>`
+    };
+    detailMap["supp3tp"] = {
+      tag: "Matrik Pendukung • Kepatuhan 3TP",
+      title: "Pemenuhan Layanan Pelabuhan 3TP",
+      body: `<div class="detail-box"><strong>Baseline (PGD 84%, TRB 0%):</strong> Gagal memenuhi standar pelayanan minimum wilayah 3TP.</div><div class="detail-box"><strong>Alt. 1 BALANCE-SEA (≥ 95% 3TP):</strong> Sepenuhnya mematuhi standar frekuensi dan kuota layanan 3TP via R1–R4.</div><div class="detail-box"><strong>Alt. 2 (≥ 95% 3TP):</strong> Terpenuhi namun dengan biaya operasi lebih tinggi.</div><div class="detail-box"><strong>Alt. 3 (91% 3TP):</strong> Gagal mencapai target minimum 95% akibat absennya rute penghubung utama R1 ke wilayah timur.</div>`
+    };
     new Chart(document.getElementById("chartDemandMix"), {
       type: "doughnut",
       data: {
